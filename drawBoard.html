@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint App</title>
+    <style>
+        body {
+            margin: 0;
+        }
+
+        .btns {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: white;
+            padding: 10px;
+            border: 1px solid black;
+            z-index: 1000;
+        }
+
+        .brush {
+            position: absolute;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="btns">
+        <button id="on">Paint</button>
+        <button id="erase">Erase</button>
+
+        <input id="size" type="number" value="10" min="5" max="100">
+
+        <input id="color" type="color">
+    </div>
+
+    <script>
+        let isPaint = false;
+        let isErase = false;
+        let isDrawing = false;
+
+        let brushSize = 10;
+        let currentColor = "black";
+
+        const paintBtn = document.querySelector("#on");
+        const eraseBtn = document.querySelector("#erase");
+        const colorInput = document.querySelector("#color");
+        const sizeInput = document.querySelector("#size");
+
+        // Paint button
+        paintBtn.addEventListener("click", () => {
+            isPaint = true;
+            isErase = false;
+            console.log("Paint ON");
+        });
+
+        // Erase button
+        eraseBtn.addEventListener("click", () => {
+            isErase = true;
+            isPaint = false;
+            console.log("Erase ON");
+        });
+
+        // Color picker
+        colorInput.addEventListener("input", (e) => {
+            currentColor = e.target.value;
+        });
+
+        // Brush size
+        sizeInput.addEventListener("input", (e) => {
+            brushSize = Number(e.target.value);
+        });
+
+        // Mouse events
+        document.addEventListener("mousedown", () => {
+            if (!isPaint && !isErase) return;
+            isDrawing = true;
+        });
+
+        document.addEventListener("mouseup", () => {
+            isDrawing = false;
+        });
+
+        document.addEventListener("mouseleave", () => {
+            isDrawing = false;
+        });
+
+        document.addEventListener("mousemove", (e) => {
+            if (!isDrawing) return;
+
+            // Don't draw over the toolbar
+            if (e.target.closest(".btns")) return;
+
+            const dot = document.createElement("div");
+            dot.classList.add("brush");
+
+            dot.style.width = brushSize + "px";
+            dot.style.height = brushSize + "px";
+
+            dot.style.left = (e.clientX - brushSize / 2) + "px";
+            dot.style.top = (e.clientY - brushSize / 2) + "px";
+
+            if (isPaint) {
+                dot.style.backgroundColor = currentColor;
+            } else if (isErase) {
+                dot.style.backgroundColor = "white";
+            }
+
+            document.body.appendChild(dot);
+        });
+
+    </script>
+
+</body>
+</html>
